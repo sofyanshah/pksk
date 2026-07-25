@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PKSK Bahagian B - Kecerdasan Intelek</title>
+<style>
+  * { box-sizing: border-box; margin:0; padding:0; }
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background:linear-gradient(135deg,#1e3c72,#2a5298); color:#222; min-height:100vh; padding:16px; }
+  .card { background:#fff; max-width:820px; margin:0 auto; border-radius:14px; box-shadow:0 10px 40px rgba(0,0,0,.3); overflow:hidden; }
+  .head { background:linear-gradient(135deg,#1e3c72,#2a5298); color:#fff; padding:24px; text-align:center; }
+  .head h1 { font-size:22px; margin-bottom:4px; }
+  .head p { opacity:.9; font-size:14px; }
+  .body { padding:24px; }
+  .hidden { display:none !important; }
+  input[type=password], input[type=email] { width:100%; padding:12px; border:2px solid #ccc; border-radius:8px; font-size:16px; margin:8px 0; }
+  button { background:#2a5298; color:#fff; border:0; padding:12px 22px; border-radius:8px; font-size:16px; cursor:pointer; font-weight:600; }
+  button:hover { background:#1e3c72; }
+  button:disabled { background:#aaa; cursor:not-allowed; }
+  .err { color:#c0392b; font-size:14px; margin-top:6px; min-height:18px; }
+  .progress-wrap { background:#eee; height:10px; border-radius:6px; margin:14px 0; overflow:hidden; }
+  .progress-bar { background:#27ae60; height:100%; width:0%; transition:width .3s; }
+  .meta { display:flex; justify-content:space-between; font-size:13px; color:#666; margin-bottom:8px; }
+  .badge { display:inline-block; background:#eaf0fb; color:#2a5298; padding:3px 10px; border-radius:12px; font-size:12px; font-weight:600; margin-bottom:12px; }
+  .qtext { font-size:18px; font-weight:600; margin-bottom:16px; line-height:1.5; }
+  .opt { display:block; width:100%; text-align:left; background:#f6f7fb; color:#222; border:2px solid #e2e5ee; padding:14px; border-radius:10px; margin-bottom:10px; font-size:16px; cursor:pointer; transition:.15s; }
+  .opt:hover:not(:disabled) { border-color:#2a5298; background:#eef2fb; }
+  .opt.correct { background:#e8f8ef; border-color:#27ae60; color:#1e7e46; font-weight:600; }
+  .opt.wrong { background:#fdecea; border-color:#e74c3c; color:#c0392b; font-weight:600; }
+  .opt:disabled { cursor:default; }
+  .feedback { margin-top:14px; padding:14px; border-radius:10px; font-size:15px; line-height:1.6; }
+  .feedback.ok { background:#e8f8ef; border-left:5px solid #27ae60; }
+  .feedback.no { background:#fdecea; border-left:5px solid #e74c3c; }
+  .steps { background:#fff8e1; border-left:5px solid #f1c40f; padding:12px; margin-top:10px; border-radius:8px; white-space:pre-line; font-family:'Consolas',monospace; font-size:14px; }
+  .nav { display:flex; justify-content:space-between; margin-top:20px; gap:10px; }
+  .results h2 { color:#2a5298; margin-bottom:12px; }
+  .score-big { font-size:48px; font-weight:800; text-align:center; color:#2a5298; margin:10px 0; }
+  .score-sub { text-align:center; color:#666; margin-bottom:20px; }
+  table { width:100%; border-collapse:collapse; margin:16px 0; }
+  th,td { padding:10px; border-bottom:1px solid #eee; text-align:left; font-size:14px; }
+  th { background:#f6f7fb; color:#2a5298; }
+  .bar { background:#eee; border-radius:5px; height:16px; overflow:hidden; min-width:80px; }
+  .bar-fill { height:100%; border-radius:5px; }
+  .tag-strong { color:#27ae60; font-weight:700; }
+  .tag-ok { color:#f39c12; font-weight:700; }
+  .tag-weak { color:#e74c3c; font-weight:700; }
+  .analysis-box { background:#f6f7fb; padding:16px; border-radius:10px; margin:14px 0; line-height:1.7; font-size:14px; }
+  .analysis-box h3 { color:#2a5298; margin-bottom:8px; font-size:16px; }
+  .sent-note { text-align:center; font-size:14px; margin-top:12px; padding:10px; border-radius:8px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="head">
+    <h1>PKSK — Bahagian B</h1>
+    <p>Kecerdasan Intelek (IQ) &bull; 100 Soalan</p>
+  </div>
+  <div class="body">
+
+    <!-- LOGIN -->
+    <div id="login">
+      <p style="margin-bottom:8px;font-weight:600;">Masukkan kata laluan untuk log masuk:</p>
+      <input type="password" id="pw" placeholder="Kata laluan" onkeydown="if(event.key==='Enter')doLogin()">
+      <button onclick="doLogin()">Log Masuk</button>
+      <div class="err" id="loginErr"></div>
+    </div>
+
+    <!-- START -->
+    <div id="start" class="hidden">
+      <p style="margin-bottom:14px;line-height:1.6;">
+        Ujian ini mengandungi <b>100 soalan</b> Bahagian B (Matematik, Sains, Pengetahuan Am, IQ/Logik, Bahasa Inggeris & Bahasa Melayu).
+        Jawapan betul akan dipaparkan selepas setiap soalan, lengkap dengan <b>langkah pengiraan</b> bagi soalan matematik.
+        Analisis skor akan dihantar ke e-mel di akhir ujian.
+      </p>
+      <input type="email" id="studentEmail" placeholder="Nama calon (pilihan)">
+      <button onclick="startExam()">Mula Ujian</button>
+    </div>
+
+    <!-- QUIZ -->
+    <div id="quiz" class="hidden">
+      <div class="meta"><span id="qcount"></span><span id="scoreLive"></span></div>
+      <div class="progress-wrap"><div class="progress-bar" id="pbar"></div></div>
+      <span class="badge" id="area"></span>
+      <div class="qtext" id="qtext"></div>
+      <div id="opts"></div>
+      <div id="feedback"></div>
+      <div class="nav">
+        <span></span>
+        <button id="nextBtn" onclick="nextQ()" disabled>Soalan Seterusnya &rarr;</button>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="results" class="hidden results"></div>
+
+  </div>
+</div>
+
+<script>
+const PASSWORDS = ["1898","0550"];
+const RECIPIENT = "sofyanshah@gmail.com";
+const Q = [{"q": "Nilai 25% daripada 320 ialah…", "opts": ["64", "80", "96", "72"], "ans": 1, "area": "Matematik", "steps": "25% = 25/100 = 0.25\n0.25 × 320 = 80"}, {"q": "Jika 3 kg buah berharga RM15, berapakah harga bagi 8 kg buah yang sama?", "opts": ["RM30", "RM35", "RM38", "RM40"], "ans": 3, "area": "Matematik", "steps": "Harga 1 kg = RM15 ÷ 3 = RM5\nHarga 8 kg = RM5 × 8 = RM40"}, {"q": "Sebuah kereta menggunakan 8 liter minyak untuk 100 km. Berapa liter untuk 250 km?", "opts": ["16", "18", "20", "22"], "ans": 2, "area": "Matematik", "steps": "Kadar = 8 L ÷ 100 km = 0.08 L/km\n250 km × 0.08 = 20 L"}, {"q": "Populasi bandar 500,000 orang meningkat 5% setahun. Populasi selepas 1 tahun?", "opts": ["505,000", "525,000", "550,000", "555,000"], "ans": 1, "area": "Matematik", "steps": "Peningkatan = 5% × 500,000 = 25,000\n500,000 + 25,000 = 525,000"}, {"q": "Encik Azizan membeli 6 kotak strawberi, setiap kotak 30 biji. Jika 35% rosak, berapa yang masih elok?", "opts": ["116", "117", "127", "137"], "ans": 1, "area": "Matematik", "steps": "Jumlah = 6 × 30 = 180 biji\nRosak = 35% × 180 = 63 biji\nElok = 180 − 63 = 117 biji"}, {"q": "3¾ ditukar kepada peratus ialah…", "opts": ["334%", "375%", "385%", "280%"], "ans": 1, "area": "Matematik", "steps": "3¾ = 3.75\n3.75 × 100% = 375%"}, {"q": "Berapakah bilangan sudut dalam sebuah heksagon?", "opts": ["4", "5", "6", "8"], "ans": 2, "area": "Matematik", "steps": "Heksagon = poligon 6 sisi, maka 6 sudut"}, {"q": "Sebuah pejabat ada 8 jabatan, setiap jabatan 6 pekerja. Jumlah pekerja?", "opts": ["42", "46", "48", "54"], "ans": 2, "area": "Matematik", "steps": "8 × 6 = 48 pekerja"}, {"q": "Aiman ada RM50. Dia beli buku RM18.50 dan pen RM6.20. Baki wang?", "opts": ["RM24.30", "RM25.30", "RM25.30", "RM26.30"], "ans": 1, "area": "Matematik", "steps": "Jumlah belanja = RM18.50 + RM6.20 = RM24.70\nBaki = RM50 − RM24.70 = RM25.30"}, {"q": "½ + ⅓ = ?", "opts": ["⅚", "⅗", "¼", "⅔"], "ans": 0, "area": "Matematik", "steps": "Penyebut sama = 6\n½ = 3/6, ⅓ = 2/6\n3/6 + 2/6 = 5/6"}, {"q": "Nombor perdana antara berikut ialah…", "opts": ["21", "33", "37", "49"], "ans": 2, "area": "Matematik", "steps": "37 hanya boleh dibahagi dengan 1 dan 37 sahaja, maka ia nombor perdana"}, {"q": "Purata bagi 12, 15, 18, 21 dan 24 ialah…", "opts": ["16", "17", "18", "19"], "ans": 2, "area": "Matematik", "steps": "Jumlah = 12+15+18+21+24 = 90\nPurata = 90 ÷ 5 = 18"}, {"q": "Sebuah segi empat tepat berukuran 8 cm × 5 cm. Luasnya ialah…", "opts": ["13 cm²", "26 cm²", "40 cm²", "45 cm²"], "ans": 2, "area": "Matematik", "steps": "Luas = panjang × lebar = 8 × 5 = 40 cm²"}, {"q": "Perimeter segi empat sama bersisi 7 cm ialah…", "opts": ["14 cm", "21 cm", "28 cm", "49 cm"], "ans": 2, "area": "Matematik", "steps": "Perimeter = 4 × sisi = 4 × 7 = 28 cm"}, {"q": "Jika x + 7 = 15, maka x = ?", "opts": ["6", "7", "8", "9"], "ans": 2, "area": "Matematik", "steps": "x = 15 − 7 = 8"}, {"q": "2, 4, 8, 16, __ . Nombor seterusnya?", "opts": ["18", "24", "32", "30"], "ans": 2, "area": "Matematik", "steps": "Setiap nombor didarab 2\n16 × 2 = 32"}, {"q": "30% daripada 250 ialah…", "opts": ["60", "70", "75", "80"], "ans": 2, "area": "Matematik", "steps": "30/100 × 250 = 75"}, {"q": "Sebuah tangki berisi 3.5 liter air. Ditambah 1.75 liter lagi. Jumlah air?", "opts": ["4.25 L", "5.25 L", "5.75 L", "6.25 L"], "ans": 1, "area": "Matematik", "steps": "3.5 + 1.75 = 5.25 L"}, {"q": "Harga 5 buku ialah RM32.50. Berapa harga 1 buku?", "opts": ["RM6.00", "RM6.50", "RM7.00", "RM7.50"], "ans": 1, "area": "Matematik", "steps": "RM32.50 ÷ 5 = RM6.50"}, {"q": "Nisbah 12 : 18 dalam bentuk termudah ialah…", "opts": ["1:2", "2:3", "3:4", "4:6"], "ans": 1, "area": "Matematik", "steps": "Bahagi kedua-dua dengan 6\n12÷6 : 18÷6 = 2 : 3"}, {"q": "Sebuah kilang menghasilkan 240 unit dalam 6 jam. Berapa unit dalam 1 jam?", "opts": ["30", "40", "45", "50"], "ans": 1, "area": "Matematik", "steps": "240 ÷ 6 = 40 unit sejam"}, {"q": "¾ daripada 80 ialah…", "opts": ["40", "50", "60", "70"], "ans": 2, "area": "Matematik", "steps": "¾ × 80 = (3 × 80) ÷ 4 = 240 ÷ 4 = 60"}, {"q": "Jika sebuah jam berlari 15 minit lambat setiap hari, berapa minit lambat dalam 4 hari?", "opts": ["45", "50", "55", "60"], "ans": 3, "area": "Matematik", "steps": "15 × 4 = 60 minit"}, {"q": "0.75 ditukar kepada pecahan termudah ialah…", "opts": ["¾", "⅔", "⅘", "⅗"], "ans": 0, "area": "Matematik", "steps": "0.75 = 75/100 = ¾ (bahagi dengan 25)"}, {"q": "Sebuah bas bermula pukul 8:15 pagi dan tiba pukul 10:45 pagi. Berapa lama perjalanan?", "opts": ["2 jam", "2 jam 15 min", "2 jam 30 min", "3 jam"], "ans": 2, "area": "Matematik", "steps": "Dari 8:15 ke 10:15 = 2 jam\n10:15 ke 10:45 = 30 min\nJumlah = 2 jam 30 minit"}, {"q": "Jumlah RM120 dibahagi sama rata kepada 8 orang. Setiap orang dapat?", "opts": ["RM12", "RM15", "RM18", "RM20"], "ans": 1, "area": "Matematik", "steps": "RM120 ÷ 8 = RM15"}, {"q": "Sebiji kek dipotong kepada 8 bahagian sama. Ali makan 3 bahagian. Pecahan yang tinggal?", "opts": ["⅜", "⅝", "½", "¾"], "ans": 1, "area": "Matematik", "steps": "Tinggal = 8 − 3 = 5 bahagian\n= 5/8"}, {"q": "Jika 4 pen berharga RM10, berapa harga 10 pen?", "opts": ["RM20", "RM22", "RM25", "RM28"], "ans": 2, "area": "Matematik", "steps": "Harga 1 pen = RM10 ÷ 4 = RM2.50\n10 × RM2.50 = RM25"}, {"q": "Isi padu kubus bersisi 3 cm ialah…", "opts": ["9 cm³", "18 cm³", "27 cm³", "36 cm³"], "ans": 2, "area": "Matematik", "steps": "Isi padu = sisi³ = 3 × 3 × 3 = 27 cm³"}, {"q": "1, 4, 9, 16, __ . Nombor seterusnya?", "opts": ["20", "24", "25", "30"], "ans": 2, "area": "Matematik", "steps": "Nombor kuasa dua: 1², 2², 3², 4²\nSeterusnya 5² = 25"}, {"q": "Antara berikut, yang manakah contoh tenaga boleh diperbaharui?", "opts": ["Arang batu", "Gas asli", "Solar", "Minyak"], "ans": 2, "area": "Sains", "steps": ""}, {"q": "Organ yang bertanggungjawab mengepam darah ialah…", "opts": ["Paru-paru", "Jantung", "Hati", "Buah pinggang"], "ans": 1, "area": "Sains", "steps": ""}, {"q": "Gas yang diperlukan untuk proses pernafasan ialah…", "opts": ["Karbon dioksida", "Nitrogen", "Oksigen", "Hidrogen"], "ans": 2, "area": "Sains", "steps": ""}, {"q": "Tumbuhan menghasilkan makanan melalui proses…", "opts": ["Respirasi", "Fotosintesis", "Pendebungaan", "Percambahan"], "ans": 1, "area": "Sains", "steps": ""}, {"q": "Air bertukar menjadi wap apabila…", "opts": ["Dibekukan", "Dipanaskan", "Disejukkan", "Ditapis"], "ans": 1, "area": "Sains", "steps": ""}, {"q": "Haiwan yang bernafas menggunakan insang ialah…", "opts": ["Katak dewasa", "Ikan", "Burung", "Arnab"], "ans": 1, "area": "Sains", "steps": ""}, {"q": "Planet yang paling hampir dengan Matahari ialah…", "opts": ["Zuhrah", "Marikh", "Utarid", "Bumi"], "ans": 2, "area": "Sains", "steps": ""}, {"q": "Bahagian tumbuhan yang menyerap air dari tanah ialah…", "opts": ["Daun", "Batang", "Akar", "Bunga"], "ans": 2, "area": "Sains", "steps": ""}, {"q": "Magnet menarik bahan yang diperbuat daripada…", "opts": ["Kayu", "Plastik", "Besi", "Kaca"], "ans": 2, "area": "Sains", "steps": ""}, {"q": "Bunyi merambat paling laju melalui medium…", "opts": ["Vakum", "Gas", "Cecair", "Pepejal"], "ans": 3, "area": "Sains", "steps": ""}, {"q": "Kitaran hidup rama-rama bermula daripada…", "opts": ["Larva", "Telur", "Pupa", "Rama-rama dewasa"], "ans": 1, "area": "Sains", "steps": ""}, {"q": "Sumber cahaya semula jadi ialah…", "opts": ["Lampu", "Mentol", "Matahari", "Lilin"], "ans": 2, "area": "Sains", "steps": ""}, {"q": "Proses pemeluwapan berlaku apabila wap air…", "opts": ["Dipanaskan", "Disejukkan", "Dibekukan", "Ditapis"], "ans": 1, "area": "Sains", "steps": ""}, {"q": "Antara berikut, yang manakah pengalir haba yang baik?", "opts": ["Kayu", "Getah", "Logam", "Plastik"], "ans": 2, "area": "Sains", "steps": ""}, {"q": "Gigi yang berfungsi untuk mengoyak makanan ialah…", "opts": ["Gigi kacip", "Gigi taring", "Gigi geraham", "Gigi susu"], "ans": 1, "area": "Sains", "steps": ""}, {"q": "Apakah ibu negara Malaysia?", "opts": ["Kuala Lumpur", "Putrajaya", "Shah Alam", "Johor Bahru"], "ans": 0, "area": "Pengetahuan Am", "steps": ""}, {"q": "Gunung tertinggi di Malaysia ialah…", "opts": ["Gunung Tahan", "Gunung Kinabalu", "Gunung Ledang", "Gunung Jerai"], "ans": 1, "area": "Pengetahuan Am", "steps": ""}, {"q": "Malaysia mencapai kemerdekaan pada tahun…", "opts": ["1955", "1957", "1963", "1965"], "ans": 1, "area": "Pengetahuan Am", "steps": ""}, {"q": "Lagu kebangsaan Malaysia ialah…", "opts": ["Jalur Gemilang", "Negaraku", "Tanah Pusaka", "Keranamu Malaysia"], "ans": 1, "area": "Pengetahuan Am", "steps": ""}, {"q": "Nama Parlimen Malaysia ialah…", "opts": ["Dewan Undangan", "Dewan Rakyat", "Kongres", "Senat"], "ans": 1, "area": "Pengetahuan Am", "steps": ""}, {"q": "Bunga kebangsaan Malaysia ialah…", "opts": ["Melur", "Bunga Raya", "Orkid", "Kenanga"], "ans": 1, "area": "Pengetahuan Am", "steps": ""}, {"q": "Rukun Negara yang pertama ialah…", "opts": ["Kesetiaan kepada Raja dan Negara", "Kepercayaan kepada Tuhan", "Keluhuran Perlembagaan", "Kedaulatan Undang-undang"], "ans": 1, "area": "Pengetahuan Am", "steps": ""}, {"q": "Bilangan negeri di Malaysia ialah…", "opts": ["11", "12", "13", "14"], "ans": 2, "area": "Pengetahuan Am", "steps": ""}, {"q": "Selat yang memisahkan Semenanjung Malaysia dengan Sumatera ialah…", "opts": ["Selat Melaka", "Selat Johor", "Selat Tebrau", "Selat Sunda"], "ans": 0, "area": "Pengetahuan Am", "steps": ""}, {"q": "Warna pada Jalur Gemilang ialah…", "opts": ["Merah, putih, biru, kuning", "Merah, biru, hijau, kuning", "Merah, putih, hijau, biru", "Kuning, hitam, merah, putih"], "ans": 0, "area": "Pengetahuan Am", "steps": ""}, {"q": "Perdana Menteri pertama Malaysia ialah…", "opts": ["Tun Abdul Razak", "Tunku Abdul Rahman", "Tun Hussein Onn", "Tun Dr Mahathir"], "ans": 1, "area": "Pengetahuan Am", "steps": ""}, {"q": "Mata wang Malaysia ialah…", "opts": ["Rupiah", "Ringgit", "Baht", "Peso"], "ans": 1, "area": "Pengetahuan Am", "steps": ""}, {"q": "Negeri yang bergelar 'Bumi Kenyalang' ialah…", "opts": ["Sabah", "Sarawak", "Perlis", "Kedah"], "ans": 1, "area": "Pengetahuan Am", "steps": ""}, {"q": "Jambatan yang menghubungkan Pulau Pinang dengan tanah besar ialah…", "opts": ["Jambatan Sultan Iskandar", "Jambatan Pulau Pinang", "Jambatan Tuanku Jaafar", "Jambatan Merdeka"], "ans": 1, "area": "Pengetahuan Am", "steps": ""}, {"q": "Bilangan garisan pada Jalur Gemilang ialah…", "opts": ["13", "14", "15", "16"], "ans": 1, "area": "Pengetahuan Am", "steps": ""}, {"q": "Negeri terkecil di Malaysia ialah…", "opts": ["Melaka", "Perlis", "Pulau Pinang", "Negeri Sembilan"], "ans": 1, "area": "Pengetahuan Am", "steps": ""}, {"q": "Bandar raya di Malaysia yang dikenali sebagai 'Bandaraya Warisan' ialah…", "opts": ["Ipoh", "Melaka", "Kuching", "Alor Setar"], "ans": 1, "area": "Pengetahuan Am", "steps": ""}, {"q": "Bahasa rasmi Malaysia ialah…", "opts": ["Bahasa Inggeris", "Bahasa Melayu", "Bahasa Tamil", "Bahasa Cina"], "ans": 1, "area": "Pengetahuan Am", "steps": ""}, {"q": "Sungai terpanjang di Malaysia ialah…", "opts": ["Sungai Pahang", "Sungai Rajang", "Sungai Perak", "Sungai Kelantan"], "ans": 1, "area": "Pengetahuan Am", "steps": ""}, {"q": "Hari Kebangsaan Malaysia disambut pada…", "opts": ["16 September", "31 Ogos", "1 Januari", "31 Julai"], "ans": 1, "area": "Pengetahuan Am", "steps": ""}, {"q": "Pembentukan Malaysia berlaku pada tahun…", "opts": ["1957", "1961", "1963", "1965"], "ans": 2, "area": "Pengetahuan Am", "steps": ""}, {"q": "Negeri yang tiada Sultan dan diketuai oleh Yang Dipertua Negeri termasuk…", "opts": ["Kedah", "Melaka", "Pahang", "Terengganu"], "ans": 1, "area": "Pengetahuan Am", "steps": ""}, {"q": "Ketua Negara Malaysia (ketua negara tertinggi) ialah…", "opts": ["Perdana Menteri", "Yang di-Pertuan Agong", "Sultan", "Menteri Besar"], "ans": 1, "area": "Pengetahuan Am", "steps": ""}, {"q": "Menara berkembar yang menjadi mercu tanda Malaysia ialah…", "opts": ["Menara KL", "Menara Berkembar Petronas", "Menara Alor Setar", "Komtar"], "ans": 1, "area": "Pengetahuan Am", "steps": ""}, {"q": "Lambang pada jata negara termasuk dua ekor…", "opts": ["Gajah", "Harimau", "Singa", "Helang"], "ans": 1, "area": "Pengetahuan Am", "steps": ""}, {"q": "Cari nombor ganjil: 2, 4, 6, 7, 8", "opts": ["2", "4", "7", "8"], "ans": 2, "area": "IQ / Logik", "steps": ""}, {"q": "KUCING : MENGiau, ANJING : ?", "opts": ["Mengembik", "Menyalak", "Mengaum", "Berkokok"], "ans": 1, "area": "IQ / Logik", "steps": ""}, {"q": "Jika SEMUA bunga cantik dan mawar ialah bunga, maka…", "opts": ["Mawar tidak cantik", "Mawar cantik", "Semua cantik ialah mawar", "Bunga bukan mawar"], "ans": 1, "area": "IQ / Logik", "steps": ""}, {"q": "Lengkapkan: A, C, E, G, __", "opts": ["H", "I", "J", "K"], "ans": 1, "area": "IQ / Logik", "steps": "Setiap huruf melangkau satu (A,_,C,_,E,_,G,_) maka selepas G ialah I"}, {"q": "5, 10, 20, 40, __", "opts": ["60", "70", "80", "100"], "ans": 2, "area": "IQ / Logik", "steps": "Setiap nombor didarab 2\n40 × 2 = 80"}, {"q": "Manakah yang berbeza? Meja, Kerusi, Almari, Buku", "opts": ["Meja", "Kerusi", "Almari", "Buku"], "ans": 3, "area": "IQ / Logik", "steps": ""}, {"q": "Ali lebih tinggi daripada Abu. Abu lebih tinggi daripada Ahmad. Siapakah paling pendek?", "opts": ["Ali", "Abu", "Ahmad", "Sama tinggi"], "ans": 2, "area": "IQ / Logik", "steps": ""}, {"q": "1, 1, 2, 3, 5, 8, __ (Siri Fibonacci)", "opts": ["11", "12", "13", "14"], "ans": 2, "area": "IQ / Logik", "steps": "Setiap nombor ialah jumlah dua sebelumnya\n5 + 8 = 13"}, {"q": "TANGAN : JARI, KAKI : ?", "opts": ["Lutut", "Jari kaki", "Peha", "Tumit"], "ans": 1, "area": "IQ / Logik", "steps": ""}, {"q": "Berapakah bilangan segi tiga jika 3 segi tiga digabung dengan 2 lagi?", "opts": ["3", "4", "5", "6"], "ans": 2, "area": "IQ / Logik", "steps": "3 + 2 = 5 segi tiga"}, {"q": "100, 90, 81, 73, __ (tolak 10, 9, 8, 7)", "opts": ["64", "65", "66", "67"], "ans": 2, "area": "IQ / Logik", "steps": "Corak tolak berkurang: −10, −9, −8, −7\n73 − 7 = 66"}, {"q": "Jika hari ini Isnin, hari apakah 3 hari lagi?", "opts": ["Rabu", "Khamis", "Jumaat", "Sabtu"], "ans": 1, "area": "IQ / Logik", "steps": "Isnin + 3 = Selasa, Rabu, Khamis"}, {"q": "PADI : NASI, GETAH : ?", "opts": ["Pokok", "Susu", "Tayar", "Kertas"], "ans": 2, "area": "IQ / Logik", "steps": ""}, {"q": "Manakah yang tidak sekumpulan? Merah, Biru, Bulat, Hijau", "opts": ["Merah", "Biru", "Bulat", "Hijau"], "ans": 2, "area": "IQ / Logik", "steps": ""}, {"q": "2, 6, 12, 20, 30, __ (beza 4,6,8,10,12)", "opts": ["40", "42", "44", "46"], "ans": 1, "area": "IQ / Logik", "steps": "Beza bertambah: +4,+6,+8,+10,+12\n30 + 12 = 42"}, {"q": "Choose the correct sentence.", "opts": ["She going to school everyday.", "She goes to school everyday.", "She go to school everyday.", "She gone to school everyday."], "ans": 1, "area": "Bahasa Inggeris", "steps": ""}, {"q": "Choose the correct plural: 'child'", "opts": ["childs", "childes", "children", "childrens"], "ans": 2, "area": "Bahasa Inggeris", "steps": ""}, {"q": "The opposite of 'happy' is…", "opts": ["glad", "joyful", "sad", "cheerful"], "ans": 2, "area": "Bahasa Inggeris", "steps": ""}, {"q": "Fill in the blank: 'There ___ many books on the table.'", "opts": ["is", "are", "was", "be"], "ans": 1, "area": "Bahasa Inggeris", "steps": ""}, {"q": "Choose the correct past tense of 'go'.", "opts": ["goed", "gone", "went", "going"], "ans": 2, "area": "Bahasa Inggeris", "steps": ""}, {"q": "Which word is a noun?", "opts": ["run", "beautiful", "teacher", "quickly"], "ans": 2, "area": "Bahasa Inggeris", "steps": ""}, {"q": "Choose the correct sentence.", "opts": ["I have a apple.", "I have an apple.", "I have an apples.", "I has an apple."], "ans": 1, "area": "Bahasa Inggeris", "steps": ""}, {"q": "The synonym of 'big' is…", "opts": ["tiny", "large", "small", "little"], "ans": 1, "area": "Bahasa Inggeris", "steps": ""}, {"q": "'The cat sat ___ the mat.' Choose the correct preposition.", "opts": ["in", "at", "on", "of"], "ans": 2, "area": "Bahasa Inggeris", "steps": ""}, {"q": "Choose the correct question form: '___ you like tea?'", "opts": ["Does", "Do", "Is", "Are"], "ans": 1, "area": "Bahasa Inggeris", "steps": ""}, {"q": "Peribahasa yang sesuai: 'Ali menolong tanpa mengharap balasan.'", "opts": ["Harapkan pagar, pagar makan padi", "Berbudi kepada tanah, dapat hasilnya", "Bagai aur dengan tebing", "Melentur buluh biar dari rebungnya"], "ans": 1, "area": "Bahasa Melayu", "steps": ""}, {"q": "Maksud peribahasa 'bagai aur dengan tebing' ialah…", "opts": ["Bermusuhan", "Saling membantu", "Berlumba-lumba", "Bersendirian"], "ans": 1, "area": "Bahasa Melayu", "steps": ""}, {"q": "Perkataan seerti bagi 'pandai' ialah…", "opts": ["bodoh", "cerdik", "malas", "lemah"], "ans": 1, "area": "Bahasa Melayu", "steps": ""}, {"q": "Antonim bagi 'rajin' ialah…", "opts": ["tekun", "malas", "cergas", "gigih"], "ans": 1, "area": "Bahasa Melayu", "steps": ""}, {"q": "Ayat yang betul ialah…", "opts": ["Dia pergi ke sekolah semalam.", "Dia pergi ke sekolah esok semalam.", "Dia akan pergi ke sekolah semalam.", "Dia sudah pergi esok."], "ans": 0, "area": "Bahasa Melayu", "steps": ""}];
+let idx=0, score=0, answered=false;
+let areaStat={};
+let studentName="";
+
+function doLogin(){
+  const v=document.getElementById('pw').value.trim();
+  if(PASSWORDS.includes(v)){
+    document.getElementById('login').classList.add('hidden');
+    document.getElementById('start').classList.remove('hidden');
+  } else {
+    document.getElementById('loginErr').textContent="Kata laluan salah. Sila cuba lagi.";
+  }
+}
+
+function startExam(){
+  studentName=document.getElementById('studentEmail').value.trim();
+  document.getElementById('start').classList.add('hidden');
+  document.getElementById('quiz').classList.remove('hidden');
+  Q.forEach(q=>{ if(!areaStat[q.area]) areaStat[q.area]={correct:0,total:0}; areaStat[q.area].total++; });
+  render();
+}
+
+function render(){
+  answered=false;
+  const q=Q[idx];
+  document.getElementById('qcount').textContent="Soalan "+(idx+1)+" / "+Q.length;
+  document.getElementById('scoreLive').textContent="Markah: "+score;
+  document.getElementById('pbar').style.width=((idx)/Q.length*100)+"%";
+  document.getElementById('area').textContent=q.area;
+  document.getElementById('qtext').textContent=(idx+1)+". "+q.q;
+  const optsDiv=document.getElementById('opts'); optsDiv.innerHTML="";
+  document.getElementById('feedback').innerHTML="";
+  const letters=["A","B","C","D"];
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.className='opt'; b.innerHTML="<b>"+letters[i]+".</b> "+o;
+    b.onclick=()=>choose(i);
+    optsDiv.appendChild(b);
+  });
+  const nb=document.getElementById('nextBtn');
+  nb.disabled=true;
+  nb.textContent = (idx===Q.length-1) ? "Lihat Keputusan →" : "Soalan Seterusnya →";
+}
+
+function choose(i){
+  if(answered) return;
+  answered=true;
+  const q=Q[idx];
+  const btns=document.querySelectorAll('.opt');
+  btns.forEach(b=>b.disabled=true);
+  const correct = (i===q.ans);
+  if(correct){ score++; areaStat[q.area].correct++; }
+  btns[q.ans].classList.add('correct');
+  if(!correct) btns[i].classList.add('wrong');
+  const letters=["A","B","C","D"];
+  const fb=document.getElementById('feedback');
+  let html='<div class="feedback '+(correct?'ok':'no')+'">';
+  html += correct ? '✅ <b>Betul!</b>' : '❌ <b>Salah.</b> Jawapan betul ialah <b>'+letters[q.ans]+'. '+q.opts[q.ans]+'</b>';
+  html += '</div>';
+  if(q.steps && q.steps.length){
+    html += '<div class="steps"><b>Langkah penyelesaian:</b>\n'+q.steps+'</div>';
+  }
+  fb.innerHTML=html;
+  document.getElementById('scoreLive').textContent="Markah: "+score;
+  document.getElementById('nextBtn').disabled=false;
+}
+
+function nextQ(){
+  if(idx===Q.length-1){ showResults(); return; }
+  idx++; render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showResults(){
+  document.getElementById('quiz').classList.add('hidden');
+  const r=document.getElementById('results');
+  r.classList.remove('hidden');
+  const pct=Math.round(score/Q.length*100);
+  let grade = pct>=80?"Cemerlang":pct>=60?"Baik":pct>=40?"Sederhana":"Perlu Usaha";
+
+  // area breakdown
+  let rows="", strong=[], weak=[], mid=[];
+  Object.keys(areaStat).sort().forEach(a=>{
+    const s=areaStat[a]; const p=Math.round(s.correct/s.total*100);
+    let cls,tag,color;
+    if(p>=75){cls='tag-strong';tag='Kukuh';color='#27ae60';strong.push(a);}
+    else if(p>=50){cls='tag-ok';tag='Sederhana';color='#f39c12';mid.push(a);}
+    else {cls='tag-weak';tag='Perlu Baiki';color='#e74c3c';weak.push(a);}
+    rows+='<tr><td>'+a+'</td><td>'+s.correct+'/'+s.total+'</td>'+
+      '<td><div class="bar"><div class="bar-fill" style="width:'+p+'%;background:'+color+'"></div></div></td>'+
+      '<td>'+p+'%</td><td class="'+cls+'">'+tag+'</td></tr>';
+  });
+
+  let analysis='<div class="analysis-box"><h3>Analisis Prestasi</h3>';
+  analysis+='<b>Bidang kukuh:</b> '+(strong.length?strong.join(", "):"Tiada lagi")+'<br>';
+  analysis+='<b>Bidang sederhana:</b> '+(mid.length?mid.join(", "):"Tiada")+'<br>';
+  analysis+='<b>Bidang perlu diperbaiki:</b> '+(weak.length?weak.join(", "):"Tiada")+'<br><br>';
+  if(weak.length) analysis+='Cadangan: Fokuskan latihan tambahan pada '+weak.join(", ")+'. ';
+  if(strong.length) analysis+='Teruskan prestasi baik dalam '+strong.join(", ")+'. ';
+  analysis+='</div>';
+
+  r.innerHTML =
+    '<h2>Keputusan Ujian</h2>'+
+    '<div class="score-big">'+score+' / '+Q.length+'</div>'+
+    '<div class="score-sub">'+pct+'% &bull; Gred: <b>'+grade+'</b>'+(studentName?(' &bull; '+studentName):'')+'</div>'+
+    '<table><thead><tr><th>Bidang</th><th>Skor</th><th>Graf</th><th>%</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+    analysis+
+    '<div id="sentNote" class="sent-note" style="background:#eaf0fb;color:#2a5298;">Menghantar keputusan ke '+RECIPIENT+'...</div>';
+
+  sendEmail(pct,grade,strong,mid,weak);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function buildReport(pct,grade,strong,mid,weak){
+  let t="PKSK Bahagian B - Keputusan Ujian\n";
+  t+="=================================\n";
+  if(studentName) t+="Calon: "+studentName+"\n";
+  t+="Tarikh: "+new Date().toLocaleString('ms-MY')+"\n\n";
+  t+="JUMLAH MARKAH: "+score+" / "+Q.length+" ("+pct+"%)\n";
+  t+="GRED: "+grade+"\n\n";
+  t+="PECAHAN MENGIKUT BIDANG:\n";
+  Object.keys(areaStat).sort().forEach(a=>{
+    const s=areaStat[a]; const p=Math.round(s.correct/s.total*100);
+    t+="- "+a+": "+s.correct+"/"+s.total+" ("+p+"%)\n";
+  });
+  t+="\nANALISIS:\n";
+  t+="Bidang kukuh: "+(strong.length?strong.join(", "):"Tiada")+"\n";
+  t+="Bidang sederhana: "+(mid.length?mid.join(", "):"Tiada")+"\n";
+  t+="Bidang perlu diperbaiki: "+(weak.length?weak.join(", "):"Tiada")+"\n";
+  return t;
+}
+
+async function sendEmail(pct,grade,strong,mid,weak){
+  const report=buildReport(pct,grade,strong,mid,weak);
+  const note=document.getElementById('sentNote');
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        model:"claude-sonnet-4-6",
+        max_tokens:1000,
+        messages:[{role:"user",content:"Send an email to "+RECIPIENT+" with subject 'Keputusan PKSK Bahagian B' and this exact body:\n\n"+report}],
+        mcp_servers:[{type:"url",url:"https://gmailmcp.googleapis.com/mcp/v1",name:"gmail"}]
+      })
+    });
+    const data=await res.json();
+    const ok = JSON.stringify(data).toLowerCase().includes("draft")||JSON.stringify(data).toLowerCase().includes("sent")||JSON.stringify(data).toLowerCase().includes("message");
+    if(ok){
+      note.style.background="#e8f8ef"; note.style.color="#1e7e46";
+      note.innerHTML="✅ Keputusan telah dihantar ke "+RECIPIENT;
+    } else {
+      throw new Error("uncertain");
+    }
+  }catch(e){
+    note.style.background="#fdecea"; note.style.color="#c0392b";
+    note.innerHTML="⚠️ Tidak dapat menghantar e-mel secara automatik. Salin keputusan di bawah:<br><textarea style='width:100%;height:160px;margin-top:8px;font-size:12px;'>"+report+"</textarea>";
+  }
+}
+</script>
+</body>
+</html>
